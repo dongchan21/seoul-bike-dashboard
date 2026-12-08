@@ -79,6 +79,24 @@ export interface InventoryPoint {
   slot: string
 }
 
+export const isDemo = import.meta.env.MODE === 'demo'
+
+type DemoSnapshot = {
+  stations: LiveStation[]
+  status: InventoryStatus
+  history: Record<string, InventoryPoint[]>
+}
+
+let snapshot: Promise<DemoSnapshot> | undefined
+
+function readSnapshot() {
+  snapshot ??= readJson<DemoSnapshot>(`${import.meta.env.BASE_URL}snapshot.json`).catch(error => {
+    snapshot = undefined
+    throw error
+  })
+  return snapshot
+}
+
 async function readJson<T>(path: string, signal?: AbortSignal): Promise<T> {
   const response = await fetch(path, { signal })
   if (!response.ok) {
@@ -89,6 +107,10 @@ async function readJson<T>(path: string, signal?: AbortSignal): Promise<T> {
 }
 
 export async function fetchInventory(signal?: AbortSignal) {
+  if (isDemo) {
+    const { stations, status } = await readSnapshot()
+    return { stations, status }
+  }
   const [stations, status] = await Promise.all([
     readJson<LiveStation[]>('/api/stations', signal),
     readJson<InventoryStatus>('/api/status', signal),
@@ -96,7 +118,12 @@ export async function fetchInventory(signal?: AbortSignal) {
   return { stations, status }
 }
 
-export function fetchStationHistory(stationId: string, signal?: AbortSignal) {
+export async function fetchStationHistory(stationId: string, signal?: AbortSignal) {
+  if (isDemo) {
+    const { history } = await readSnapshot()
+    signal?.throwIfAborted()
+    return history[stationId] ?? []
+  }
   return readJson<InventoryPoint[]>(
     `/api/stations/${encodeURIComponent(stationId)}/history?limit=13`,
     signal,
