@@ -1,0 +1,152 @@
+{
+  "periods": {
+    "trainStart": "2025-10-09",
+    "trainEnd": "2026-06-08",
+    "validationStart": "2026-06-09",
+    "validationEnd": "2026-08-08",
+    "testStart": "2026-08-09",
+    "testEnd": "2026-10-08"
+  },
+  "samples": 444009,
+  "weatherInput": "historical reanalysis",
+  "catboostTrees": {
+    "rentals": 137,
+    "returns": 150
+  },
+  "poissonIterations": {
+    "rentals": 125,
+    "returns": 127
+  },
+  "models": {
+    "seasonal": {
+      "rentals": {
+        "samples": 444009,
+        "mae": 0.533841,
+        "rmse": 1.001603,
+        "wape": 0.970473,
+        "actualMean": 0.550083,
+        "predictedMean": 0.387103
+      },
+      "returns": {
+        "samples": 444009,
+        "mae": 0.5012,
+        "rmse": 0.949966,
+        "wape": 0.952631,
+        "actualMean": 0.526122,
+        "predictedMean": 0.373535
+      },
+      "netChange": {
+        "samples": 444009,
+        "mae": 0.623291,
+        "rmse": 1.081863,
+        "wape": 1.0825,
+        "actualMean": -0.023961,
+        "predictedMean": -0.013568
+      }
+    },
+    "calendar-lightgbm": {
+      "rentals": {
+        "samples": 444009,
+        "mae": 0.568274,
+        "rmse": 1.035488,
+        "wape": 1.03307,
+        "actualMean": 0.550083,
+        "predictedMean": 0.374921
+      },
+      "returns": {
+        "samples": 444009,
+        "mae": 0.533283,
+        "rmse": 0.990372,
+        "wape": 1.013611,
+        "actualMean": 0.526122,
+        "predictedMean": 0.352414
+      },
+      "netChange": {
+        "samples": 444009,
+        "mae": 0.599064,
+        "rmse": 1.114658,
+        "wape": 1.040425,
+        "actualMean": -0.023961,
+        "predictedMean": -0.022507
+      }
+    },
+    "weather-lightgbm": {
+      "rentals": {
+        "samples": 444009,
+        "mae": 0.55993,
+        "rmse": 0.953329,
+        "wape": 1.017901,
+        "actualMean": 0.550083,
+        "predictedMean": 0.475885
+      },
+      "returns": {
+        "samples": 444009,
+        "mae": 0.501147,
+        "rmse": 0.903516,
+        "wape": 0.952531,
+        "actualMean": 0.526122,
+        "predictedMean": 0.412934
+      },
+      "netChange": {
+        "samples": 444009,
+        "mae": 0.615919,
+        "rmse": 1.103241,
+        "wape": 1.069699,
+        "actualMean": -0.023961,
+        "predictedMean": -0.062951
+      }
+    },
+    "catboost": {
+      "rentals": {
+        "samples": 444009,
+        "mae": 0.5671,
+        "rmse": 1.021418,
+        "wape": 1.030934,
+        "actualMean": 0.550083,
+        "predictedMean": 0.492622
+      },
+      "returns": {
+        "samples": 444009,
+        "mae": 0.537514,
+        "rmse": 0.999207,
+        "wape": 1.021652,
+        "actualMean": 0.526122,
+        "predictedMean": 0.4523
+      },
+      "netChange": {
+        "samples": 444009,
+        "mae": 0.623376,
+        "rmse": 1.166776,
+        "wape": 1.082648,
+        "actualMean": -0.023961,
+        "predictedMean": -0.040322
+      }
+    },
+    "poisson-glm": {
+      "rentals": {
+        "samples": 444009,
+        "mae": 0.6008,
+        "rmse": 1.017882,
+        "wape": 1.092198,
+        "actualMean": 0.550083,
+        "predictedMean": 0.574888
+      },
+      "returns": {
+        "samples": 444009,
+        "mae": 0.580091,
+        "rmse": 0.990523,
+        "wape": 1.102578,
+        "actualMean": 0.526122,
+        "predictedMean": 0.556216
+      },
+      "netChange": {
+        "samples": 444009,
+        "mae": 0.602865,
+        "rmse": 1.144102,
+        "wape": 1.047027,
+        "actualMean": -0.023961,
+        "predictedMean": -0.018672
+      }
+    }
+  }
+}

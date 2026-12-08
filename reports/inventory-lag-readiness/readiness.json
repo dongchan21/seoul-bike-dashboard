@@ -1,0 +1,33 @@
+{
+  "status": "collecting",
+  "readyToTrain": false,
+  "requirements": {
+    "minimumDistinctDays": 14,
+    "minimumOriginSlots": 200,
+    "requiredOffsetsMinutes": [
+      -30,
+      -10,
+      -5,
+      0,
+      30
+    ]
+  },
+  "inventory": {
+    "firstSlot": "2026-10-06T08:55:00+00:00",
+    "lastSlot": "2026-11-05T06:00:00+00:00",
+    "totalSlots": 360,
+    "eligibleOriginSlots": 272,
+    "distinctEligibleDays": 4,
+    "eligibleOriginsByUtcDate": {
+      "2026-10-06": 34,
+      "2026-10-07": 172,
+      "2026-10-13": 21,
+      "2026-10-15": 45
+    },
+    "minimumStationRowsPerEligibleWindow": 2733
+  },
+  "reasons": [
+    "연속 표본 날짜 4일 / 최소 14일"
+  ],
+  "nextAction": "5분 수집을 계속 실행한 뒤 이 준비도 검사를 다시 실행하세요."
+}

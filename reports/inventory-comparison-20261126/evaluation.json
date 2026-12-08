@@ -1,0 +1,133 @@
+{
+  "status": "evaluated",
+  "excludedThroughDateKst": "2026-10-08",
+  "originGridMinutes": 30,
+  "originSlots": 31,
+  "stationCount": 172,
+  "distinctDays": 3,
+  "firstOrigin": "2026-10-13T07:30:00+00:00",
+  "lastOrigin": "2026-11-05T14:00:00+00:00",
+  "unmatchedOrInvalidStationPairs": 79414,
+  "inventoryMetrics": {
+    "persistence": {
+      "samples": 5332,
+      "mae": 1.010503,
+      "rmse": 1.808022,
+      "wape": 0.127923,
+      "actualMean": 7.899287,
+      "predictedMean": 7.997937
+    },
+    "seasonal-mean": {
+      "samples": 5332,
+      "mae": 1.0274,
+      "rmse": 1.715216,
+      "wape": 0.130062,
+      "actualMean": 7.899287,
+      "predictedMean": 7.88894
+    },
+    "quantile-central": {
+      "samples": 5332,
+      "mae": 1.03892,
+      "rmse": 1.764009,
+      "wape": 0.131521,
+      "actualMean": 7.899287,
+      "predictedMean": 7.959524
+    }
+  },
+  "endpointEmptyDetection": {
+    "persistence": {
+      "truePositive": 467,
+      "falsePositive": 174,
+      "falseNegative": 214,
+      "trueNegative": 4477,
+      "precision": 0.728549,
+      "recall": 0.685756,
+      "f1": 0.706505
+    },
+    "seasonal-mean": {
+      "truePositive": 372,
+      "falsePositive": 137,
+      "falseNegative": 309,
+      "trueNegative": 4514,
+      "precision": 0.730845,
+      "recall": 0.546256,
+      "f1": 0.62521
+    },
+    "quantile-central": {
+      "truePositive": 429,
+      "falsePositive": 151,
+      "falseNegative": 252,
+      "trueNegative": 4500,
+      "precision": 0.739655,
+      "recall": 0.629956,
+      "f1": 0.680412
+    },
+    "quantile-lower-alert": {
+      "truePositive": 632,
+      "falsePositive": 699,
+      "falseNegative": 49,
+      "trueNegative": 3952,
+      "precision": 0.474831,
+      "recall": 0.928047,
+      "f1": 0.628231
+    }
+  },
+  "hypotheticalPolicyReplay": {
+    "no-move": {
+      "samples": 5332,
+      "movedBikes": 0,
+      "replenishedBikes": 0,
+      "collectedBikes": 0,
+      "endpointNonpositive": 681,
+      "endpointAboveCapacity": 1582,
+      "endpointBelow20Pct": 1309,
+      "endpointAbove80Pct": 2027,
+      "boundedActions": 0
+    },
+    "mean-50": {
+      "samples": 5332,
+      "movedBikes": 29870,
+      "replenishedBikes": 7502,
+      "collectedBikes": 22368,
+      "endpointNonpositive": 172,
+      "endpointAboveCapacity": 49,
+      "endpointBelow20Pct": 349,
+      "endpointAbove80Pct": 202,
+      "boundedActions": 8
+    },
+    "quantile-50": {
+      "samples": 5332,
+      "movedBikes": 29750,
+      "replenishedBikes": 7273,
+      "collectedBikes": 22477,
+      "endpointNonpositive": 183,
+      "endpointAboveCapacity": 44,
+      "endpointBelow20Pct": 356,
+      "endpointAbove80Pct": 182,
+      "boundedActions": 3
+    },
+    "quantile-risk": {
+      "samples": 5332,
+      "movedBikes": 27485,
+      "replenishedBikes": 6428,
+      "collectedBikes": 21057,
+      "endpointNonpositive": 186,
+      "endpointAboveCapacity": 60,
+      "endpointBelow20Pct": 306,
+      "endpointAbove80Pct": 213,
+      "boundedActions": 70
+    }
+  },
+  "infeasibleRiskBands": 114,
+  "weatherInput": "saved month/hour climatology, not observed future weather",
+  "limitations": [
+    "Only existing real exact 30-minute snapshot pairs; hourly backfill is excluded.",
+    "This evaluates frozen predictors after all fitting/calibration/weather-source periods, but models were developed after some snapshots existed: retrospective, not prospective.",
+    "quantile-central is current plus return median minus rental median, not the median of inventory.",
+    "Policy replay adds a hypothetical initial move to observed future stock; demand and recorded operator moves are held fixed.",
+    "Each station-origin is an independent scenario; totals are not a route or daily transport estimate.",
+    "Infinite external supply, no vehicle/routes/costs; capacity is only a hypothetical proxy.",
+    "Endpoint emptiness is not a lost rental or within-horizon stockout measurement.",
+    "Do not claim real failure reduction or automatically promote a model from this small sample."
+  ]
+}

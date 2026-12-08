@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_MODEL_DIR = ROOT / "models" / "calendar-lightgbm-v1"
 DEFAULT_REPORT_DIR = ROOT / "reports" / "calendar-lightgbm-v1"
 MODEL_VERSION = "calendar-lightgbm-v1"
+WEATHER_MODEL_VERSION = "weather-lightgbm-v1"
 FEATURE_NAMES = (
     "stationId",
     "weekday",
@@ -39,6 +40,17 @@ CATEGORICAL_FEATURES = (
     "isHoliday",
     "commuteType",
 )
+WEATHER_FEATURE_NAMES = (
+    "temperatureC",
+    "relativeHumidityPct",
+    "precipitationMm",
+    "rainMm",
+    "snowfallCm",
+    "windSpeedMs",
+    "weatherCode",
+    "isPrecipitating",
+)
+WEATHER_CATEGORICAL_FEATURES = ("weatherCode", "isPrecipitating")
 ORIGIN_INDEXES = tuple(range(6, 283, 6))
 
 
@@ -110,8 +122,39 @@ def _sample_counts(db: sqlite3.Connection, splits: dict[str, str]) -> dict[str, 
     return counts
 
 
-def build_datasets(db_path: Path, splits: dict[str, str] | None = None):
+def _load_weather(path: Path) -> dict[tuple[str, int], tuple]:
+    if not path.is_file():
+        raise FileNotFoundError(path)
+    with closing(_read_only(path)) as db:
+        rows = db.execute(
+            """
+            SELECT timestamp_kst, temperature_c, relative_humidity_pct,
+                   precipitation_mm, rain_mm, snowfall_cm, wind_speed_ms,
+                   weather_code
+            FROM weather_hourly ORDER BY timestamp_kst
+            """
+        ).fetchall()
+    weather = {}
+    for row in rows:
+        moment = date.fromisoformat(str(row[0])[:10])
+        hour = int(str(row[0])[11:13])
+        values = tuple(row[1:])
+        precipitation = values[2]
+        is_precipitating = (
+            int(float(precipitation) > 0) if precipitation is not None else None
+        )
+        weather[(moment.isoformat(), hour)] = (*values, is_precipitating)
+    return weather
+
+
+def build_datasets(
+    db_path: Path,
+    splits: dict[str, str] | None = None,
+    weather_db: Path | None = None,
+):
     holidays, _lgb, np = _imports()
+    feature_names = FEATURE_NAMES + (WEATHER_FEATURE_NAMES if weather_db else ())
+    weather = _load_weather(weather_db) if weather_db else {}
     with closing(_read_only(db_path)) as db:
         source_start, source_end = _date_bounds(db)
         periods = splits or default_splits(source_start, source_end)
@@ -119,7 +162,7 @@ def build_datasets(db_path: Path, splits: dict[str, str] | None = None):
         counts = _sample_counts(db, periods)
         datasets = {
             split: {
-                "X": np.empty((count, len(FEATURE_NAMES)), dtype=np.float32),
+                "X": np.empty((count, len(feature_names)), dtype=np.float32),
                 "rentals": np.empty(count, dtype=np.float32),
                 "returns": np.empty(count, dtype=np.float32),
                 "position": 0,
@@ -155,6 +198,14 @@ def build_datasets(db_path: Path, splits: dict[str, str] | None = None):
             block[:, 6] = int(day.weekday() >= 5)
             block[:, 7] = int(day in korean_holidays)
             block[:, 8] = commute
+            if weather_db:
+                for row_offset, minute in enumerate(origin_minutes):
+                    values = weather.get((service_date, int(minute) // 60))
+                    if values is None:
+                        block[row_offset, 9:] = np.nan
+                        block[row_offset, 15:] = -1
+                    else:
+                        block[row_offset, 9:] = values
             rental_prefix = np.concatenate((np.zeros(1, dtype=np.int32), np.cumsum(rentals)))
             return_prefix = np.concatenate((np.zeros(1, dtype=np.int32), np.cumsum(returns)))
             data["rentals"][start:end] = (
@@ -221,20 +272,29 @@ def _seasonal_predictions(np, train, target_name: str, evaluate):
     return predictions
 
 
-def _train_one(lgb, train, validation, target: str, rounds: int, early_stopping: int):
+def _train_one(
+    lgb,
+    train,
+    validation,
+    target: str,
+    rounds: int,
+    early_stopping: int,
+    feature_names: tuple[str, ...],
+    categorical_features: tuple[str, ...],
+):
     train_set = lgb.Dataset(
         train["X"],
         label=train[target],
-        feature_name=list(FEATURE_NAMES),
-        categorical_feature=list(CATEGORICAL_FEATURES),
+        feature_name=list(feature_names),
+        categorical_feature=list(categorical_features),
         free_raw_data=False,
     )
     validation_set = lgb.Dataset(
         validation["X"],
         label=validation[target],
         reference=train_set,
-        feature_name=list(FEATURE_NAMES),
-        categorical_feature=list(CATEGORICAL_FEATURES),
+        feature_name=list(feature_names),
+        categorical_feature=list(categorical_features),
         free_raw_data=False,
     )
     params = {
@@ -279,9 +339,17 @@ def train_and_evaluate(
     *,
     rounds: int = 300,
     early_stopping: int = 30,
+    weather_db: Path | None = None,
+    model_version: str = MODEL_VERSION,
 ) -> dict:
     _holidays, lgb, np = _imports()
-    datasets, periods, station_map, counts = build_datasets(db_path)
+    feature_names = FEATURE_NAMES + (WEATHER_FEATURE_NAMES if weather_db else ())
+    categorical_features = CATEGORICAL_FEATURES + (
+        WEATHER_CATEGORICAL_FEATURES if weather_db else ()
+    )
+    datasets, periods, station_map, counts = build_datasets(
+        db_path, weather_db=weather_db
+    )
     model_dir.mkdir(parents=True, exist_ok=True)
     report_dir.mkdir(parents=True, exist_ok=True)
     models = {}
@@ -294,6 +362,8 @@ def train_and_evaluate(
             target,
             rounds,
             early_stopping,
+            feature_names,
+            categorical_features,
         )
         models[target].save_model(str(model_dir / f"{target}.txt"))
 
@@ -320,7 +390,7 @@ def train_and_evaluate(
         for model_name, predicted in (
             ("zero-flow", zero),
             ("seasonal-mean", seasonal),
-            (MODEL_VERSION, machine),
+            (model_version, machine),
         ):
             for target in ("rentals", "returns"):
                 rows.append(
@@ -346,7 +416,7 @@ def train_and_evaluate(
     for target, model in models.items():
         gains = model.feature_importance(importance_type="gain")
         total = float(gains.sum())
-        for feature, gain in sorted(zip(FEATURE_NAMES, gains), key=lambda item: -item[1]):
+        for feature, gain in sorted(zip(feature_names, gains), key=lambda item: -item[1]):
             importance_rows.append(
                 {
                     "target": target,
@@ -357,22 +427,34 @@ def train_and_evaluate(
             )
 
     result = {
-        "modelVersion": MODEL_VERSION,
+        "modelVersion": model_version,
         "sourceDatabase": str(db_path.resolve()),
         "periods": periods,
         "sampleCounts": counts,
         "stationMappingSize": len(station_map),
         "originStepMinutes": 30,
-        "features": list(FEATURE_NAMES),
-        "categoricalFeatures": list(CATEGORICAL_FEATURES),
+        "weatherDatabase": str(weather_db.resolve()) if weather_db else None,
+        "weatherCoverage": {
+            split: round(
+                float(np.isfinite(data["X"][:, 9]).mean()), 6
+            ) if weather_db else None
+            for split, data in datasets.items()
+        },
+        "features": list(feature_names),
+        "categoricalFeatures": list(categorical_features),
         "targets": ["rentals30m", "returns30m"],
         "bestIterations": {target: model.best_iteration for target, model in models.items()},
         "metrics": rows,
         "featureImportance": importance_rows,
         "limitations": [
-            "This first ML model uses only features available at prediction time: station and calendar variables.",
+            "The model uses station and calendar features available at prediction time; the weather variant also uses origin-hour weather.",
             "Current inventory is not a training feature because matching historical 5-minute inventory is unavailable.",
-            "Weather and recent live inventory changes are reserved for later comparison models.",
+            (
+                "ERA5 weather at the forecast-origin hour is included; using reanalysis instead of a weather forecast can make this offline result optimistic."
+                if weather_db
+                else "Weather and recent live inventory changes are reserved for later comparison models."
+            ),
+            "Recent live inventory changes are reserved for a later model after continuous collection is available.",
         ],
     }
     (report_dir / "evaluation.json").write_text(
@@ -384,7 +466,8 @@ def train_and_evaluate(
                 key: result[key]
                 for key in (
                     "modelVersion", "periods", "sampleCounts", "stationMappingSize",
-                    "originStepMinutes", "features", "categoricalFeatures", "targets",
+                    "originStepMinutes", "weatherDatabase", "weatherCoverage",
+                    "features", "categoricalFeatures", "targets",
                     "bestIterations", "limitations",
                 )
             }
@@ -402,8 +485,10 @@ def train_and_evaluate(
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--db", type=Path, default=DEFAULT_DB)
-    parser.add_argument("--model-dir", type=Path, default=DEFAULT_MODEL_DIR)
-    parser.add_argument("--report-dir", type=Path, default=DEFAULT_REPORT_DIR)
+    parser.add_argument("--weather-db", type=Path)
+    parser.add_argument("--model-version")
+    parser.add_argument("--model-dir", type=Path)
+    parser.add_argument("--report-dir", type=Path)
     parser.add_argument("--rounds", type=int, default=300)
     parser.add_argument("--early-stopping", type=int, default=30)
     return parser
@@ -411,12 +496,19 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    model_version = args.model_version or (
+        WEATHER_MODEL_VERSION if args.weather_db else MODEL_VERSION
+    )
+    model_dir = args.model_dir or ROOT / "models" / model_version
+    report_dir = args.report_dir or ROOT / "reports" / model_version
     result = train_and_evaluate(
         args.db,
-        args.model_dir,
-        args.report_dir,
+        model_dir,
+        report_dir,
         rounds=args.rounds,
         early_stopping=args.early_stopping,
+        weather_db=args.weather_db,
+        model_version=model_version,
     )
     test_rows = [row for row in result["metrics"] if row["split"] == "test"]
     print(json.dumps({
@@ -425,8 +517,8 @@ def main(argv: list[str] | None = None) -> int:
         "sampleCounts": result["sampleCounts"],
         "bestIterations": result["bestIterations"],
         "testMetrics": test_rows,
-        "reportDir": str(args.report_dir.resolve()),
-        "modelDir": str(args.model_dir.resolve()),
+        "reportDir": str(report_dir.resolve()),
+        "modelDir": str(model_dir.resolve()),
     }, ensure_ascii=False, indent=2))
     return 0
 

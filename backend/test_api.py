@@ -4,7 +4,7 @@ import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from backend.api import inventory_status, latest_stations, station_history
+from backend.api import inventory_status, latest_stations, risk_recommendation, station_history
 
 
 class ApiQueryTests(unittest.TestCase):
@@ -109,6 +109,23 @@ class ApiQueryTests(unittest.TestCase):
         status = inventory_status(self.path, prediction_path=self.prediction_path)
         self.assertEqual(status["predictionModel"]["modelVersion"], "seasonal-mean-v1")
         self.assertEqual(status["predictionModel"]["horizonMinutes"], 30)
+
+    def test_risk_recommendation_uses_conservative_inventory_bound(self):
+        prediction = {
+            "expectedRentalsP10": 2.0,
+            "expectedRentals30m": 5.0,
+            "expectedRentalsP90": 9.0,
+            "expectedReturnsP10": 1.0,
+            "expectedReturns30m": 3.0,
+            "expectedReturnsP90": 6.0,
+        }
+        result = risk_recommendation(5, 20, prediction)
+        self.assertEqual(result["expectedBikes30m"], 3.0)
+        self.assertEqual(result["expectedBikesLow"], -3.0)
+        self.assertEqual(result["expectedBikesHigh"], 9.0)
+        self.assertEqual(result["recommendedAction"], "replenish")
+        self.assertEqual(result["recommendedQuantity"], 7)
+        self.assertEqual(result["riskLevel"], "critical")
 
 
 if __name__ == "__main__":

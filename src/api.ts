@@ -23,6 +23,17 @@ export interface InventoryStatus {
     horizonMinutes: number
     method: string
   } | null
+  riskModel: {
+    modelVersion: string
+    trainingStart: string
+    trainingEnd: string
+    trainingRows: number
+    stationCount: number
+    horizonMinutes: number
+    predictionResolutionMinutes: number
+    method: string
+    weatherSource: string
+  } | null
 }
 
 export interface LiveStation {
@@ -41,6 +52,18 @@ export interface LiveStation {
   expectedRentals30m: number | null
   expectedReturns30m: number | null
   expectedBikes30m: number | null
+  riskPredictionAvailable: boolean
+  expectedRentalsP10: number | null
+  expectedRentalsP90: number | null
+  expectedReturnsP10: number | null
+  expectedReturnsP90: number | null
+  expectedBikesLow: number | null
+  expectedBikesHigh: number | null
+  riskLevel: 'low' | 'high' | 'critical' | null
+  legacyRecommendedQuantity: number
+  recommendationMethod: string | null
+  weatherSource: string | null
+  predictionResolutionMinutes: number | null
   forecastStatus: 'shortage' | 'normal' | 'surplus' | null
   recommendedAction: 'replenish' | 'collect' | 'none' | null
   recommendedQuantity: number

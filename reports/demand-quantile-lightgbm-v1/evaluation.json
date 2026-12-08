@@ -1,0 +1,243 @@
+{
+  "modelVersion": "demand-quantile-lightgbm-v1",
+  "sourceDatabase": "D:\\졸업프로젝트\\data\\gangnam\\gangnam.sqlite3",
+  "weatherDatabase": "C:\\Users\\samsung\\Desktop\\졸업프로젝트\\data\\weather\\weather.sqlite3",
+  "periods": {
+    "trainStart": "2025-10-09",
+    "trainEnd": "2026-06-08",
+    "validationStart": "2026-06-09",
+    "validationEnd": "2026-08-08",
+    "testStart": "2026-08-09",
+    "testEnd": "2026-10-08"
+  },
+  "sampleCounts": {
+    "train": 1926577,
+    "validation": 468308,
+    "test": 444009
+  },
+  "stationCount": 205,
+  "features": [
+    "stationId",
+    "weekday",
+    "originSlot",
+    "month",
+    "dayOfYearSin",
+    "dayOfYearCos",
+    "isWeekend",
+    "isHoliday",
+    "commuteType",
+    "temperatureC",
+    "relativeHumidityPct",
+    "precipitationMm",
+    "rainMm",
+    "snowfallCm",
+    "windSpeedMs",
+    "weatherCode",
+    "isPrecipitating",
+    "historicalRentalsMean",
+    "historicalRentalsStd",
+    "historicalRentalsQ10",
+    "historicalRentalsQ50",
+    "historicalRentalsQ90",
+    "historicalReturnsMean",
+    "historicalReturnsStd",
+    "historicalReturnsQ10",
+    "historicalReturnsQ50",
+    "historicalReturnsQ90"
+  ],
+  "distributionFeatureSource": "train split only",
+  "quantiles": [
+    0.1,
+    0.5,
+    0.9
+  ],
+  "nominalIntervalCoverage": 0.8,
+  "bestIterations": {
+    "rentals-q10": 1,
+    "rentals-q50": 82,
+    "rentals-q90": 77,
+    "returns-q10": 1,
+    "returns-q50": 131,
+    "returns-q90": 134
+  },
+  "evaluations": [
+    {
+      "split": "validation",
+      "model": "historical-distribution",
+      "target": "rentals30m",
+      "coverage80": 0.906722,
+      "targetCoverage": 0.8,
+      "averageWidth": 1.054393,
+      "belowIntervalRate": 0.000929,
+      "aboveIntervalRate": 0.092349,
+      "pinballQ10": 0.04768,
+      "pinballQ50": 0.211527,
+      "pinballQ90": 0.16642,
+      "medianMetrics": {
+        "samples": 468308,
+        "mae": 0.423055,
+        "rmse": 0.945806,
+        "wape": 0.888275,
+        "actualMean": 0.476266,
+        "predictedMean": 0.165541
+      }
+    },
+    {
+      "split": "validation",
+      "model": "demand-quantile-lightgbm-v1",
+      "target": "rentals30m",
+      "coverage80": 0.893856,
+      "targetCoverage": 0.8,
+      "averageWidth": 1.128458,
+      "belowIntervalRate": 0.0,
+      "aboveIntervalRate": 0.106144,
+      "pinballQ10": 0.047627,
+      "pinballQ50": 0.208043,
+      "pinballQ90": 0.1643,
+      "medianMetrics": {
+        "samples": 468308,
+        "mae": 0.416087,
+        "rmse": 0.885687,
+        "wape": 0.873644,
+        "actualMean": 0.476266,
+        "predictedMean": 0.240719
+      }
+    },
+    {
+      "split": "validation",
+      "model": "historical-distribution",
+      "target": "returns30m",
+      "coverage80": 0.911163,
+      "targetCoverage": 0.8,
+      "averageWidth": 0.997755,
+      "belowIntervalRate": 0.001036,
+      "aboveIntervalRate": 0.087801,
+      "pinballQ10": 0.04541,
+      "pinballQ50": 0.197699,
+      "pinballQ90": 0.154361,
+      "medianMetrics": {
+        "samples": 468308,
+        "mae": 0.395398,
+        "rmse": 0.892211,
+        "wape": 0.870776,
+        "actualMean": 0.454075,
+        "predictedMean": 0.171665
+      }
+    },
+    {
+      "split": "validation",
+      "model": "demand-quantile-lightgbm-v1",
+      "target": "returns30m",
+      "coverage80": 0.896513,
+      "targetCoverage": 0.8,
+      "averageWidth": 1.117965,
+      "belowIntervalRate": 0.0,
+      "aboveIntervalRate": 0.103487,
+      "pinballQ10": 0.045408,
+      "pinballQ50": 0.19336,
+      "pinballQ90": 0.150666,
+      "medianMetrics": {
+        "samples": 468308,
+        "mae": 0.386721,
+        "rmse": 0.827497,
+        "wape": 0.851667,
+        "actualMean": 0.454075,
+        "predictedMean": 0.24358
+      }
+    },
+    {
+      "split": "test",
+      "model": "historical-distribution",
+      "target": "rentals30m",
+      "coverage80": 0.886836,
+      "targetCoverage": 0.8,
+      "averageWidth": 1.049653,
+      "belowIntervalRate": 0.000991,
+      "aboveIntervalRate": 0.112173,
+      "pinballQ10": 0.055098,
+      "pinballQ50": 0.244348,
+      "pinballQ90": 0.192698,
+      "medianMetrics": {
+        "samples": 444009,
+        "mae": 0.488695,
+        "rmse": 1.124302,
+        "wape": 0.888402,
+        "actualMean": 0.550083,
+        "predictedMean": 0.164064
+      }
+    },
+    {
+      "split": "test",
+      "model": "demand-quantile-lightgbm-v1",
+      "target": "rentals30m",
+      "coverage80": 0.871777,
+      "targetCoverage": 0.8,
+      "averageWidth": 1.0925,
+      "belowIntervalRate": 0.0,
+      "aboveIntervalRate": 0.128223,
+      "pinballQ10": 0.055008,
+      "pinballQ50": 0.233454,
+      "pinballQ90": 0.192465,
+      "medianMetrics": {
+        "samples": 444009,
+        "mae": 0.466907,
+        "rmse": 1.037619,
+        "wape": 0.848794,
+        "actualMean": 0.550083,
+        "predictedMean": 0.255781
+      }
+    },
+    {
+      "split": "test",
+      "model": "historical-distribution",
+      "target": "returns30m",
+      "coverage80": 0.891962,
+      "targetCoverage": 0.8,
+      "averageWidth": 0.994245,
+      "belowIntervalRate": 0.001182,
+      "aboveIntervalRate": 0.106856,
+      "pinballQ10": 0.052781,
+      "pinballQ50": 0.22919,
+      "pinballQ90": 0.178107,
+      "medianMetrics": {
+        "samples": 444009,
+        "mae": 0.458379,
+        "rmse": 1.066221,
+        "wape": 0.871241,
+        "actualMean": 0.526122,
+        "predictedMean": 0.170624
+      }
+    },
+    {
+      "split": "test",
+      "model": "demand-quantile-lightgbm-v1",
+      "target": "returns30m",
+      "coverage80": 0.876901,
+      "targetCoverage": 0.8,
+      "averageWidth": 1.10105,
+      "belowIntervalRate": 0.0,
+      "aboveIntervalRate": 0.123099,
+      "pinballQ10": 0.052612,
+      "pinballQ50": 0.218894,
+      "pinballQ90": 0.172131,
+      "medianMetrics": {
+        "samples": 444009,
+        "mae": 0.437789,
+        "rmse": 0.984142,
+        "wape": 0.832105,
+        "actualMean": 0.526122,
+        "predictedMean": 0.252941
+      }
+    }
+  ],
+  "riskUse": {
+    "shortageConservativeDemand": "rentals q90 - returns q10",
+    "returnFailureConservativeFlow": "returns q90 - rentals q10",
+    "note": "Combine these flows with current inventory at API inference time; do not infer historical stockout without historical inventory."
+  },
+  "limitations": [
+    "Historical distributions are target encodings learned from the train period only.",
+    "ERA5 reanalysis is used offline; production inference must use forecast weather.",
+    "The 10th and 90th quantile models are independently trained and are sorted at evaluation time if they cross."
+  ]
+}

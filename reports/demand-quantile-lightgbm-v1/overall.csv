@@ -1,0 +1,9 @@
+﻿split,model,target,coverage80,averageWidth,pinballQ10,pinballQ50,pinballQ90,medianMAE,medianRMSE
+validation,historical-distribution,rentals30m,0.906722,1.054393,0.04768,0.211527,0.16642,0.423055,0.945806
+validation,demand-quantile-lightgbm-v1,rentals30m,0.893856,1.128458,0.047627,0.208043,0.1643,0.416087,0.885687
+validation,historical-distribution,returns30m,0.911163,0.997755,0.04541,0.197699,0.154361,0.395398,0.892211
+validation,demand-quantile-lightgbm-v1,returns30m,0.896513,1.117965,0.045408,0.19336,0.150666,0.386721,0.827497
+test,historical-distribution,rentals30m,0.886836,1.049653,0.055098,0.244348,0.192698,0.488695,1.124302
+test,demand-quantile-lightgbm-v1,rentals30m,0.871777,1.0925,0.055008,0.233454,0.192465,0.466907,1.037619
+test,historical-distribution,returns30m,0.891962,0.994245,0.052781,0.22919,0.178107,0.458379,1.066221
+test,demand-quantile-lightgbm-v1,returns30m,0.876901,1.10105,0.052612,0.218894,0.172131,0.437789,0.984142

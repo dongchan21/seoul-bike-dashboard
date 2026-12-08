@@ -1,0 +1,178 @@
+{
+  "samples": 5332,
+  "emptyCases": 681,
+  "origins": 31,
+  "datesKst": [
+    "2026-10-13",
+    "2026-10-15",
+    "2026-11-05"
+  ],
+  "alertFractionPerOrigin": 0.1,
+  "models": {
+    "persistence": {
+      "averagePrecision": 0.64383772136193,
+      "sameAlertBudget": {
+        "truePositive": 362,
+        "falsePositive": 196,
+        "falseNegative": 319,
+        "trueNegative": 4455,
+        "precision": 0.648746,
+        "recall": 0.531571,
+        "f1": 0.584342,
+        "alerts": 558
+      },
+      "zeroStockThreshold": {
+        "truePositive": 467,
+        "falsePositive": 174,
+        "falseNegative": 214,
+        "trueNegative": 4477,
+        "precision": 0.728549,
+        "recall": 0.685756,
+        "f1": 0.706505,
+        "alerts": 641
+      }
+    },
+    "seasonal": {
+      "averagePrecision": 0.6550089446116886,
+      "sameAlertBudget": {
+        "truePositive": 370,
+        "falsePositive": 188,
+        "falseNegative": 311,
+        "trueNegative": 4463,
+        "precision": 0.663082,
+        "recall": 0.543319,
+        "f1": 0.597256,
+        "alerts": 558
+      },
+      "zeroStockThreshold": {
+        "truePositive": 374,
+        "falsePositive": 138,
+        "falseNegative": 307,
+        "trueNegative": 4513,
+        "precision": 0.730469,
+        "recall": 0.549192,
+        "f1": 0.626991,
+        "alerts": 512
+      }
+    },
+    "calendar-lightgbm": {
+      "averagePrecision": 0.671246685154402,
+      "sameAlertBudget": {
+        "truePositive": 384,
+        "falsePositive": 174,
+        "falseNegative": 297,
+        "trueNegative": 4477,
+        "precision": 0.688172,
+        "recall": 0.563877,
+        "f1": 0.619855,
+        "alerts": 558
+      },
+      "zeroStockThreshold": {
+        "truePositive": 389,
+        "falsePositive": 129,
+        "falseNegative": 292,
+        "trueNegative": 4522,
+        "precision": 0.750965,
+        "recall": 0.571219,
+        "f1": 0.648874,
+        "alerts": 518
+      }
+    },
+    "weather-lightgbm": {
+      "averagePrecision": 0.6821478340756939,
+      "sameAlertBudget": {
+        "truePositive": 379,
+        "falsePositive": 179,
+        "falseNegative": 302,
+        "trueNegative": 4472,
+        "precision": 0.679211,
+        "recall": 0.556535,
+        "f1": 0.611784,
+        "alerts": 558
+      },
+      "zeroStockThreshold": {
+        "truePositive": 377,
+        "falsePositive": 123,
+        "falseNegative": 304,
+        "trueNegative": 4528,
+        "precision": 0.754,
+        "recall": 0.553598,
+        "f1": 0.638442,
+        "alerts": 500
+      }
+    },
+    "catboost": {
+      "averagePrecision": 0.631609499636834,
+      "sameAlertBudget": {
+        "truePositive": 373,
+        "falsePositive": 185,
+        "falseNegative": 308,
+        "trueNegative": 4466,
+        "precision": 0.668459,
+        "recall": 0.547724,
+        "f1": 0.602098,
+        "alerts": 558
+      },
+      "zeroStockThreshold": {
+        "truePositive": 379,
+        "falsePositive": 148,
+        "falseNegative": 302,
+        "trueNegative": 4503,
+        "precision": 0.719165,
+        "recall": 0.556535,
+        "f1": 0.627483,
+        "alerts": 527
+      }
+    },
+    "poisson-glm": {
+      "averagePrecision": 0.6628566436189702,
+      "sameAlertBudget": {
+        "truePositive": 374,
+        "falsePositive": 184,
+        "falseNegative": 307,
+        "trueNegative": 4467,
+        "precision": 0.670251,
+        "recall": 0.549192,
+        "f1": 0.603713,
+        "alerts": 558
+      },
+      "zeroStockThreshold": {
+        "truePositive": 316,
+        "falsePositive": 117,
+        "falseNegative": 365,
+        "trueNegative": 4534,
+        "precision": 0.729792,
+        "recall": 0.464023,
+        "f1": 0.567325,
+        "alerts": 433
+      }
+    },
+    "quantile-lightgbm-central": {
+      "averagePrecision": 0.6499031076722985,
+      "sameAlertBudget": {
+        "truePositive": 374,
+        "falsePositive": 184,
+        "falseNegative": 307,
+        "trueNegative": 4467,
+        "precision": 0.670251,
+        "recall": 0.549192,
+        "f1": 0.603713,
+        "alerts": 558
+      },
+      "zeroStockThreshold": {
+        "truePositive": 429,
+        "falsePositive": 151,
+        "falseNegative": 252,
+        "trueNegative": 4500,
+        "precision": 0.739655,
+        "recall": 0.629956,
+        "f1": 0.680412,
+        "alerts": 580
+      }
+    }
+  },
+  "cutoffExclusiveKst": "2026-10-08",
+  "label": "exact 30-minute endpoint stock equals zero",
+  "weatherInput": "same historical month-hour climatology for weather models",
+  "interpretation": "Exploratory retrospective snapshot comparison; no live intervention"
+}
